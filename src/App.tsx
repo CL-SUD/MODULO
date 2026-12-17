@@ -171,6 +171,13 @@ export function App() {
           }}
         />
         <div className="hero-scrim absolute inset-0 pointer-events-none" />
+        <div
+          className="md:hidden absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(5,5,5,0.72) 0%, rgba(5,5,5,0.42) 55%, rgba(5,5,5,0.12) 100%)',
+          }}
+        />
       </div>
 
       {/* GridLines: visible from page load (0ms-900ms wipe) and anchored throughout */}
