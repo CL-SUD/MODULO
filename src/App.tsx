@@ -69,6 +69,7 @@ export function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const isPinchingRef = useRef(false);
   const transitionLockRef = useRef(false);
   const lockTimeoutRef = useRef<number | null>(null);
 
@@ -150,6 +151,8 @@ export function App() {
     if (!sectionEl) return;
 
     const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return;
+      if (window.visualViewport && window.visualViewport.scale > 1.05) return;
       if (!entered && e.deltaY > 15) {
         triggerTransition(true);
       } else if (entered && !menuOpen && e.deltaY < -15) {
@@ -158,10 +161,18 @@ export function App() {
     };
 
     const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        isPinchingRef.current = true;
+        touchStartYRef.current = null;
+        return;
+      }
+      if (isPinchingRef.current) return;
       touchStartYRef.current = e.touches[0]?.clientY ?? null;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 1 || isPinchingRef.current) return;
+      if (window.visualViewport && window.visualViewport.scale > 1.05) return;
       if (touchStartYRef.current === null) return;
       const currentY = e.touches[0]?.clientY;
       if (currentY === undefined) return;
@@ -175,6 +186,17 @@ export function App() {
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length > 1 || isPinchingRef.current) {
+        touchStartYRef.current = null;
+        if (e.touches.length === 0) {
+          isPinchingRef.current = false;
+        }
+        return;
+      }
+      if (window.visualViewport && window.visualViewport.scale > 1.05) {
+        touchStartYRef.current = null;
+        return;
+      }
       if (touchStartYRef.current === null) return;
       const endY = e.changedTouches[0]?.clientY;
       const startY = touchStartYRef.current;
@@ -186,6 +208,13 @@ export function App() {
         triggerTransition(true);
       } else if (entered && !menuOpen && swipeDownDelta > 45) {
         triggerTransition(false);
+      }
+    };
+
+    const handleTouchCancel = (e: TouchEvent) => {
+      touchStartYRef.current = null;
+      if (e.touches.length === 0) {
+        isPinchingRef.current = false;
       }
     };
 
@@ -203,6 +232,7 @@ export function App() {
     sectionEl.addEventListener('touchstart', handleTouchStart, { passive: true });
     sectionEl.addEventListener('touchmove', handleTouchMove, { passive: true });
     sectionEl.addEventListener('touchend', handleTouchEnd, { passive: true });
+    sectionEl.addEventListener('touchcancel', handleTouchCancel, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
@@ -210,6 +240,7 @@ export function App() {
       sectionEl.removeEventListener('touchstart', handleTouchStart);
       sectionEl.removeEventListener('touchmove', handleTouchMove);
       sectionEl.removeEventListener('touchend', handleTouchEnd);
+      sectionEl.removeEventListener('touchcancel', handleTouchCancel);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [entered, menuOpen]);
