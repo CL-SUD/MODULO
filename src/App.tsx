@@ -199,8 +199,10 @@ export function App() {
               animationDelay: `${400 + idx * 70}ms`,
             }}
           >
-            <div className="absolute w-[10px] h-px bg-white/70 -translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute w-px h-[10px] bg-white/70 -translate-x-1/2 -translate-y-1/2" />
+            <div className="opacity-30 md:opacity-100">
+              <div className="absolute w-[10px] h-px bg-white/70 -translate-x-1/2 -translate-y-1/2" />
+              <div className="absolute w-px h-[10px] bg-white/70 -translate-x-1/2 -translate-y-1/2" />
+            </div>
           </div>
         ))}
       </div>
@@ -392,9 +394,9 @@ export function App() {
             enterHero();
           }
         }}
-        className={`font-graphik font-normal leading-[1em] tracking-tight absolute z-10 anim-fade-in w-[calc(100%-40px)] max-w-[300px] sm:max-w-[420px] md:max-w-[554px] text-[32px] sm:text-[48px] md:text-[68px] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`font-graphik font-normal leading-[1.05] md:leading-[1em] tracking-tight absolute z-10 anim-fade-in w-[calc(100%-40px)] max-w-[335px] sm:max-w-[420px] md:max-w-[554px] text-[40px] sm:text-[46px] md:text-[68px] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           entered
-            ? 'text-white top-[104px] sm:top-[150px] md:top-[178px] left-5 md:left-[35px] translate-x-0 translate-y-0 text-left'
+            ? 'text-white top-[96px] sm:top-[140px] md:top-[178px] left-5 md:left-[35px] translate-x-0 translate-y-0 text-left'
             : 'text-white/90 hover:text-white cursor-pointer top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center'
         }`}
         style={{ animationDelay: '400ms' }}
@@ -412,7 +414,7 @@ export function App() {
 
       {/* Mobile middle band: clean vertical stack of the 3 entities (< 768px) */}
       <div
-        className={`md:hidden absolute left-5 right-5 top-[190px] sm:top-[245px] z-10 pointer-events-none flex flex-col gap-3 transition-opacity duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`md:hidden absolute left-5 right-5 top-[204px] sm:top-[245px] bottom-[calc(env(safe-area-inset-bottom)+14.5rem)] z-10 pointer-events-none flex flex-col justify-center gap-6 transition-opacity duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           entered ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ transitionDelay: entered ? '900ms' : '0ms' }}
@@ -435,7 +437,7 @@ export function App() {
 
       {/* Bottom row */}
       <div
-        className={`absolute z-10 bottom-0 left-5 right-5 md:left-[35px] md:right-[35px] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-[35px] flex flex-col-reverse gap-4 items-stretch md:flex-row md:items-end md:justify-between md:gap-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`absolute z-10 bottom-0 left-5 right-5 md:left-[35px] md:right-[35px] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] md:pb-[35px] flex flex-col-reverse gap-4 items-stretch md:flex-row md:items-end md:justify-between md:gap-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           entered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         style={{ transitionDelay: entered ? '750ms' : '0ms' }}
@@ -453,7 +455,7 @@ export function App() {
             HOLDING STRUCTURE
           </span>
 
-          <div className="relative p-4 md:p-[20px]">
+          <div className="relative p-4 md:p-[20px] bg-black/25 backdrop-blur-[2px] md:bg-transparent md:backdrop-blur-none">
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none"
               viewBox="0 0 280 168"
