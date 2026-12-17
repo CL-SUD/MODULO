@@ -69,15 +69,37 @@ export function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const transitionLockRef = useRef(false);
+  const lockTimeoutRef = useRef<number | null>(null);
 
-  const enterSite = () => {
-    setEntered(true);
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.play().catch(() => {});
+  const triggerTransition = (nextEntered: boolean) => {
+    if (transitionLockRef.current) return;
+    transitionLockRef.current = true;
+    if (lockTimeoutRef.current !== null) {
+      window.clearTimeout(lockTimeoutRef.current);
+    }
+    lockTimeoutRef.current = window.setTimeout(() => {
+      transitionLockRef.current = false;
+    }, 650);
+
+    setEntered(nextEntered);
+
+    if (nextEntered) {
+      const video = videoRef.current;
+      if (video) {
+        video.muted = true;
+        video.play().catch(() => {});
+      }
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (lockTimeoutRef.current !== null) {
+        window.clearTimeout(lockTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -124,14 +146,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (entered) return;
-
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
 
     const handleWheel = (e: WheelEvent) => {
-      if (e.deltaY > 10) {
-        enterSite();
+      if (!entered && e.deltaY > 15) {
+        triggerTransition(true);
+      } else if (entered && !menuOpen && e.deltaY < -15) {
+        triggerTransition(false);
       }
     };
 
@@ -143,26 +165,37 @@ export function App() {
       if (touchStartYRef.current === null) return;
       const currentY = e.touches[0]?.clientY;
       if (currentY === undefined) return;
-      const deltaY = touchStartYRef.current - currentY;
-      if (deltaY > 30) {
-        enterSite();
+      const swipeUpDelta = touchStartYRef.current - currentY;
+      const swipeDownDelta = currentY - touchStartYRef.current;
+      if (!entered && swipeUpDelta > 40) {
+        triggerTransition(true);
+      } else if (entered && !menuOpen && swipeDownDelta > 45) {
+        triggerTransition(false);
       }
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
       if (touchStartYRef.current === null) return;
       const endY = e.changedTouches[0]?.clientY;
-      const deltaY = endY !== undefined ? touchStartYRef.current - endY : 0;
+      const startY = touchStartYRef.current;
       touchStartYRef.current = null;
-      if (deltaY > 30) {
-        enterSite();
+      if (endY === undefined) return;
+      const swipeUpDelta = startY - endY;
+      const swipeDownDelta = endY - startY;
+      if (!entered && swipeUpDelta > 40) {
+        triggerTransition(true);
+      } else if (entered && !menuOpen && swipeDownDelta > 45) {
+        triggerTransition(false);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      if (!entered && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
         e.preventDefault();
-        enterSite();
+        triggerTransition(true);
+      } else if (entered && !menuOpen && (e.key === 'ArrowUp' || e.key === 'Escape')) {
+        e.preventDefault();
+        triggerTransition(false);
       }
     };
 
@@ -179,12 +212,12 @@ export function App() {
       sectionEl.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [entered]);
+  }, [entered, menuOpen]);
 
   return (
     <section
       ref={sectionRef}
-      onClick={!entered ? enterSite : undefined}
+      onClick={!entered ? () => triggerTransition(true) : undefined}
       className={`relative w-full h-[100dvh] min-h-[100dvh] overflow-hidden bg-black ${
         !entered ? 'cursor-pointer' : ''
       }`}
@@ -447,7 +480,7 @@ export function App() {
         onClick={(e) => {
           if (!entered) {
             e.stopPropagation();
-            enterSite();
+            triggerTransition(true);
           }
         }}
         className={`font-graphik font-normal leading-[1.05] md:leading-[1em] tracking-tight absolute z-10 anim-fade-in w-[calc(100%-40px)] max-w-[335px] sm:max-w-[420px] md:max-w-[554px] text-[40px] sm:text-[46px] md:text-[68px] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -463,6 +496,7 @@ export function App() {
           className={`block absolute left-0 right-0 top-full mt-6 text-center font-manrope text-[11px] leading-[14px] tracking-[0.22em] text-white/40 uppercase pointer-events-none transition-opacity duration-300 ${
             entered ? 'opacity-0' : 'opacity-100'
           }`}
+          style={{ transitionDelay: entered ? '0ms' : '450ms' }}
         >
           SCROLL OR CLICK TO ENTER
         </span>
