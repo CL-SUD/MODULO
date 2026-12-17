@@ -1,0 +1,360 @@
+import { useState } from 'react';
+import { Globe, Menu, X } from 'lucide-react';
+
+const NAV_ITEMS = [
+  { num: '01.', label: 'GROUP', delay: 350 },
+  { num: '02.', label: 'MERIDIAN', delay: 450 },
+  { num: '03.', label: 'CARPENTHREE', delay: 550 },
+  { num: '04.', label: 'GOVERNANCE', delay: 650 },
+] as const;
+
+const VERTICAL_LINES = [
+  { left: '12.6%', delay: 600 },
+  { left: '37.5%', delay: 700 },
+  { left: '61.9%', delay: 800 },
+  { left: '86.2%', delay: 900 },
+] as const;
+
+const HORIZONTAL_LINES = [
+  { top: '32.7%', delay: 800 },
+  { top: '71.4%', delay: 950 },
+] as const;
+
+const PLUS_INTERSECTIONS = HORIZONTAL_LINES.flatMap((h) =>
+  VERTICAL_LINES.map((v) => ({ left: v.left, top: h.top })),
+);
+
+const CONNECTOR_LINES = [
+  { x1: '38%', y1: '14%', x2: '52%', y2: '14%', delay: 1200 },
+  { x1: '52%', y1: '14%', x2: '60%', y2: '27%', delay: 1400 },
+  { x1: '32%', y1: '58%', x2: '20%', y2: '74%', delay: 1500 },
+  { x1: '20%', y1: '74%', x2: '6%', y2: '74%', delay: 1700 },
+  { x1: '78%', y1: '53%', x2: '63%', y2: '53%', delay: 1800 },
+  { x1: '63%', y1: '53%', x2: '50%', y2: '63%', delay: 2000 },
+] as const;
+
+const NODE_ITEMS = [
+  {
+    title: '[ MODULO_GROUP ]',
+    desc: 'Holding structure overseeing operating subsidiaries.',
+    labelPos: 'top-[11%] left-[26%]',
+    labelAnim: 'anim-slide-left',
+    labelDelay: 1100,
+    descWidth: 'max-w-[160px]',
+    squarePos: 'top-[27%] left-[60%]',
+    squareDelay: 1500,
+  },
+  {
+    title: '[ MERIDIAN_RESOURCES ]',
+    desc: 'Physical commodities sourcing and regional trade.',
+    labelPos: 'top-[76%] left-[3%]',
+    labelAnim: 'anim-slide-left',
+    labelDelay: 1400,
+    descWidth: 'max-w-[160px]',
+    squarePos: 'top-[58%] left-[32%]',
+    squareDelay: 1800,
+  },
+  {
+    title: '[ CARPENTHREE_C3 ]',
+    desc: 'Custom carpentry, restoration, and spatial fit-out.',
+    labelPos: 'top-[50%] left-[78%]',
+    labelAnim: 'anim-slide-right',
+    labelDelay: 1700,
+    descWidth: 'max-w-[180px]',
+    squarePos: 'top-[63%] left-[50%]',
+    squareDelay: 2100,
+  },
+] as const;
+
+export function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <section className="relative w-full h-screen overflow-hidden bg-black">
+      {/* Layer 0: Background video */}
+      <video
+        className="absolute inset-0 w-full h-full object-cover anim-fade-in"
+        src={`${import.meta.env.BASE_URL}media/hero-bg.mp4`}
+        autoPlay
+        muted
+        loop
+        playsInline
+      />
+
+      {/* GridLines: 4 vertical, 2 horizontal, and 8 plus intersections */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        {VERTICAL_LINES.map((line) => (
+          <div
+            key={line.left}
+            className="absolute top-0 w-px h-full bg-white/[0.04] anim-grid-v"
+            style={{ left: line.left, animationDelay: `${line.delay}ms` }}
+          />
+        ))}
+        {HORIZONTAL_LINES.map((line) => (
+          <div
+            key={line.top}
+            className="absolute left-0 w-full h-px bg-white/[0.04] anim-grid-h"
+            style={{ top: line.top, animationDelay: `${line.delay}ms` }}
+          />
+        ))}
+        {PLUS_INTERSECTIONS.map((pt, idx) => (
+          <div
+            key={`${pt.left}-${pt.top}`}
+            className="absolute anim-scale-in"
+            style={{
+              left: pt.left,
+              top: pt.top,
+              animationDelay: `${1000 + idx * 80}ms`,
+            }}
+          >
+            <div className="absolute w-[10px] h-px bg-white/70 -translate-x-1/2 -translate-y-1/2" />
+            <div className="absolute w-px h-[10px] bg-white/70 -translate-x-1/2 -translate-y-1/2" />
+          </div>
+        ))}
+      </div>
+
+      {/* CentralNodes: 3 architectural node squares, labels, and 6 SVG connectors */}
+      <div
+        className="absolute inset-0 pointer-events-none hidden md:block"
+        aria-hidden="true"
+      >
+        <svg className="absolute inset-0 w-full h-full">
+          {CONNECTOR_LINES.map((conn, idx) => (
+            <line
+              key={idx}
+              x1={conn.x1}
+              y1={conn.y1}
+              x2={conn.x2}
+              y2={conn.y2}
+              stroke="rgba(255,255,255,0.25)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              className="anim-fade-in"
+              style={{ animationDelay: `${conn.delay}ms` }}
+            />
+          ))}
+        </svg>
+
+        {NODE_ITEMS.map((node) => (
+          <div key={node.title}>
+            <div
+              className={`absolute ${node.labelPos} ${node.labelAnim}`}
+              style={{ animationDelay: `${node.labelDelay}ms` }}
+            >
+              <div className="font-manrope text-white text-[13px] leading-[15.6px] whitespace-nowrap">
+                {node.title}
+              </div>
+              <p
+                className={`font-manrope text-white/50 text-[11px] leading-[14px] mt-[4px] ${node.descWidth}`}
+              >
+                {node.desc}
+              </p>
+            </div>
+
+            <div
+              className={`absolute w-[80px] h-[80px] lg:w-[100px] lg:h-[100px] border border-white/80 anim-scale-in ${node.squarePos}`}
+              style={{ animationDelay: `${node.squareDelay}ms` }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Layer 1: Top navigation */}
+      <nav className="relative z-20 w-full flex items-center px-5 md:px-[35px] py-5 md:py-[27px]">
+        <div className="flex items-center gap-[40px]">
+          <span
+            className="font-graphik text-white text-[18px] md:text-[21px] leading-[21px] tracking-tight whitespace-nowrap anim-fade-up"
+            style={{ animationDelay: '200ms' }}
+          >
+            MODULO
+          </span>
+
+          <div className="hidden lg:flex items-center gap-[40px]">
+            {NAV_ITEMS.map((item) => (
+              <div
+                key={item.num}
+                className="flex items-center gap-[3px] anim-fade-up"
+                style={{ animationDelay: `${item.delay}ms` }}
+              >
+                <span className="font-manrope text-[#AFDDFF]/80 text-[13px] leading-[15.6px]">
+                  {item.num}
+                </span>
+                <span className="font-manrope text-white text-[13px] leading-[15.6px] cursor-pointer hover:text-[#AFDDFF] transition-colors">
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className="hidden lg:flex items-center gap-[12px] ml-auto anim-slide-right"
+          style={{ animationDelay: '600ms' }}
+        >
+          <Globe className="w-[15px] h-[15px] text-white" strokeWidth={1.5} />
+          <span className="font-manrope text-white text-[13px] leading-[15.6px]">
+            SINGAPORE_HQ
+          </span>
+          <span className="font-manrope text-[#AFDDFF] text-[13px] leading-[15.6px]">
+            [ ACTIVE ]
+          </span>
+          <span className="font-manrope text-white text-[13px] leading-[15.6px] ml-[20px]">
+            ENTITY:
+          </span>
+          <span className="font-manrope bg-[#AFDDFF] rounded-[3px] px-[5px] py-[2px] text-black text-[13px] leading-[15.6px]">
+            HOLDINGS
+          </span>
+        </div>
+
+        <button
+          type="button"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          className="lg:hidden ml-auto relative w-[40px] h-[40px] flex items-center justify-center anim-fade-in"
+          style={{ animationDelay: '400ms' }}
+        >
+          <Menu
+            className={`absolute w-[22px] h-[22px] text-white transition-all duration-300 ${
+              menuOpen ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
+            }`}
+            strokeWidth={1.5}
+            style={{ transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)' }}
+          />
+          <X
+            className={`absolute w-[22px] h-[22px] text-white transition-all duration-300 ${
+              menuOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+            }`}
+            strokeWidth={1.5}
+            style={{ transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)' }}
+          />
+        </button>
+      </nav>
+
+      {/* Mobile menu overlay */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden transition-all duration-500 ${
+          menuOpen ? 'visible opacity-100' : 'invisible opacity-0'
+        }`}
+        style={{ transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)' }}
+      >
+        <div
+          className="absolute inset-0 bg-black/90 backdrop-blur-md"
+          onClick={() => setMenuOpen(false)}
+        />
+
+        <div className="relative h-full flex flex-col px-5 pt-24 pb-10 pointer-events-none">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMenuOpen(false)}
+            className="absolute top-5 right-5 w-[40px] h-[40px] flex items-center justify-center pointer-events-auto"
+          >
+            <X className="w-[22px] h-[22px] text-white" strokeWidth={1.5} />
+          </button>
+
+          <div className="flex flex-col gap-8 pointer-events-auto">
+            {NAV_ITEMS.map((item, i) => (
+              <button
+                key={item.num}
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-baseline gap-3 text-left transition-all duration-500 ${
+                  menuOpen
+                    ? 'opacity-100 translate-y-0'
+                    : 'opacity-0 translate-y-3'
+                }`}
+                style={{
+                  transitionDelay: menuOpen ? `${150 + i * 75}ms` : '0ms',
+                  transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)',
+                }}
+              >
+                <span className="font-manrope text-[#AFDDFF]/80 text-[14px]">
+                  {item.num}
+                </span>
+                <span className="font-manrope text-white text-[28px] leading-[1.2] tracking-tight">
+                  {item.label}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-auto pt-10 border-t border-white/10 pointer-events-auto">
+            <div className="flex items-center gap-[10px] mb-3">
+              <Globe className="w-[15px] h-[15px] text-white" strokeWidth={1.5} />
+              <span className="font-manrope text-white text-[13px] leading-[15.6px]">
+                SINGAPORE_HQ
+              </span>
+              <span className="font-manrope text-[#AFDDFF] text-[13px] leading-[15.6px]">
+                [ ACTIVE ]
+              </span>
+            </div>
+            <div className="flex items-center gap-[8px]">
+              <span className="font-manrope text-white text-[13px] leading-[15.6px]">
+                ENTITY:
+              </span>
+              <span className="font-manrope bg-[#AFDDFF] rounded-[3px] px-[5px] py-[2px] text-black text-[13px] leading-[15.6px]">
+                HOLDINGS
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main heading */}
+      <h1
+        className="font-graphik text-white font-normal leading-[1em] tracking-tight absolute z-10 anim-fade-up text-[32px] sm:text-[48px] md:text-[68px] top-[140px] sm:top-[160px] md:top-[178px] left-5 md:left-[35px] max-w-[300px] sm:max-w-[420px] md:max-w-[554px]"
+        style={{ animationDelay: '400ms' }}
+      >
+        Real Assets. Modular Scale.
+      </h1>
+
+      {/* Bottom row */}
+      <div className="absolute z-10 bottom-5 md:bottom-[35px] left-5 md:left-[35px] right-5 md:right-[35px] flex flex-col md:flex-row items-start md:items-end justify-between gap-5 md:gap-0">
+        <button
+          type="button"
+          className="bg-[#AFDDFF] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center gap-[10px] hover:bg-[#c8e8ff] transition-colors anim-fade-up font-manrope text-black text-[13px] leading-[15.6px] font-medium"
+          style={{ animationDelay: '900ms' }}
+        >
+          <span>&#10022;</span>
+          <span className="uppercase">Explore Portfolio</span>
+        </button>
+
+        <div
+          className="relative max-w-[280px] hidden sm:block anim-slide-right"
+          style={{ animationDelay: '1100ms' }}
+        >
+          <span className="font-manrope text-black text-[13px] leading-[15.6px] bg-[#AFDDFF] px-[6px] py-[2px] inline-block mb-[10px]">
+            HOLDING STRUCTURE
+          </span>
+
+          <div className="relative p-[20px]">
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              viewBox="0 0 280 168"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <polygon
+                points="0.5,0.5 279.5,0.5 279.5,167.5 30,167.5 0.5,137.5"
+                fill="none"
+                stroke="#AFDDFF"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <p className="relative font-manrope text-white text-[13px] leading-[18px] mb-[18px]">
+              Connecting upstream physical resource trading and precision spatial
+              fit-out under one disciplined Singapore umbrella.
+            </p>
+            <span className="relative font-manrope text-[#AFDDFF] text-[13px] leading-[15.6px] cursor-pointer hover:underline">
+              VIEW_GROUP_OVERVIEW
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default App;
