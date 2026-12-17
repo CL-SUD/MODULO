@@ -70,7 +70,7 @@ export function App() {
   const sectionRef = useRef<HTMLElement>(null);
   const touchStartYRef = useRef<number | null>(null);
 
-  const enterHero = () => {
+  const enterSite = () => {
     setEntered(true);
     const video = videoRef.current;
     if (video) {
@@ -81,12 +81,46 @@ export function App() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playbackRate = 1.0;
-      video.play().catch(() => {});
-    }
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.playbackRate = 1.0;
+
+    const removeUnlockListeners = () => {
+      window.removeEventListener('touchstart', unlockPlayback);
+      window.removeEventListener('touchend', unlockPlayback);
+      window.removeEventListener('click', unlockPlayback);
+      window.removeEventListener('scroll', unlockPlayback);
+    };
+
+    const unlockPlayback = () => {
+      const currentVideo = videoRef.current;
+      if (!currentVideo) return;
+      currentVideo.muted = true;
+      if (currentVideo.paused) {
+        currentVideo
+          .play()
+          .then(removeUnlockListeners)
+          .catch(() => {});
+      } else {
+        removeUnlockListeners();
+      }
+    };
+
+    video
+      .play()
+      .then(removeUnlockListeners)
+      .catch(() => {});
+
+    window.addEventListener('touchstart', unlockPlayback, { passive: true });
+    window.addEventListener('touchend', unlockPlayback, { passive: true });
+    window.addEventListener('click', unlockPlayback, { passive: true });
+    window.addEventListener('scroll', unlockPlayback, { passive: true });
+
+    return removeUnlockListeners;
   }, []);
 
   useEffect(() => {
@@ -97,7 +131,7 @@ export function App() {
 
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY > 10) {
-        enterHero();
+        enterSite();
       }
     };
 
@@ -111,26 +145,38 @@ export function App() {
       if (currentY === undefined) return;
       const deltaY = touchStartYRef.current - currentY;
       if (deltaY > 30) {
-        enterHero();
+        enterSite();
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (touchStartYRef.current === null) return;
+      const endY = e.changedTouches[0]?.clientY;
+      const deltaY = endY !== undefined ? touchStartYRef.current - endY : 0;
+      touchStartYRef.current = null;
+      if (deltaY > 30) {
+        enterSite();
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault();
-        enterHero();
+        enterSite();
       }
     };
 
     sectionEl.addEventListener('wheel', handleWheel, { passive: true });
     sectionEl.addEventListener('touchstart', handleTouchStart, { passive: true });
     sectionEl.addEventListener('touchmove', handleTouchMove, { passive: true });
+    sectionEl.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
       sectionEl.removeEventListener('wheel', handleWheel);
       sectionEl.removeEventListener('touchstart', handleTouchStart);
       sectionEl.removeEventListener('touchmove', handleTouchMove);
+      sectionEl.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [entered]);
@@ -138,7 +184,7 @@ export function App() {
   return (
     <section
       ref={sectionRef}
-      onClick={!entered ? enterHero : undefined}
+      onClick={!entered ? enterSite : undefined}
       className={`relative w-full h-[100dvh] min-h-[100dvh] overflow-hidden bg-black ${
         !entered ? 'cursor-pointer' : ''
       }`}
@@ -160,7 +206,10 @@ export function App() {
           loop
           playsInline
           preload="auto"
-          {...({ 'webkit-playsinline': 'true' } as VideoHTMLAttributes<HTMLVideoElement>)}
+          {...({
+            defaultMuted: true,
+            'webkit-playsinline': 'true',
+          } as VideoHTMLAttributes<HTMLVideoElement>)}
         />
         <div
           className="absolute inset-0 pointer-events-none"
@@ -398,7 +447,7 @@ export function App() {
         onClick={(e) => {
           if (!entered) {
             e.stopPropagation();
-            enterHero();
+            enterSite();
           }
         }}
         className={`font-graphik font-normal leading-[1.05] md:leading-[1em] tracking-tight absolute z-10 anim-fade-in w-[calc(100%-40px)] max-w-[335px] sm:max-w-[420px] md:max-w-[554px] text-[40px] sm:text-[46px] md:text-[68px] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
