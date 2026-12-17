@@ -2,22 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { num: '01.', label: 'GROUP', delay: 350 },
-  { num: '02.', label: 'MERIDIAN', delay: 450 },
-  { num: '03.', label: 'CARPENTHREE', delay: 550 },
-  { num: '04.', label: 'GOVERNANCE', delay: 650 },
+  { num: '01.', label: 'GROUP' },
+  { num: '02.', label: 'MERIDIAN' },
+  { num: '03.', label: 'CARPENTHREE' },
+  { num: '04.', label: 'GOVERNANCE' },
 ] as const;
 
 const VERTICAL_LINES = [
-  { left: '12.6%', delay: 600 },
-  { left: '37.5%', delay: 700 },
-  { left: '61.9%', delay: 800 },
-  { left: '86.2%', delay: 900 },
+  { left: '12.6%', delay: 0 },
+  { left: '37.5%', delay: 100 },
+  { left: '61.9%', delay: 200 },
+  { left: '86.2%', delay: 300 },
 ] as const;
 
 const HORIZONTAL_LINES = [
-  { top: '32.7%', delay: 800 },
-  { top: '71.4%', delay: 950 },
+  { top: '32.7%', delay: 200 },
+  { top: '71.4%', delay: 350 },
 ] as const;
 
 const PLUS_INTERSECTIONS = HORIZONTAL_LINES.flatMap((h) =>
@@ -25,12 +25,12 @@ const PLUS_INTERSECTIONS = HORIZONTAL_LINES.flatMap((h) =>
 );
 
 const CONNECTOR_LINES = [
-  { x1: '38%', y1: '14%', x2: '52%', y2: '14%', delay: 1200 },
-  { x1: '52%', y1: '14%', x2: '60%', y2: '27%', delay: 1400 },
-  { x1: '32%', y1: '58%', x2: '20%', y2: '74%', delay: 1500 },
-  { x1: '20%', y1: '74%', x2: '6%', y2: '74%', delay: 1700 },
-  { x1: '78%', y1: '53%', x2: '63%', y2: '53%', delay: 1800 },
-  { x1: '63%', y1: '53%', x2: '50%', y2: '63%', delay: 2000 },
+  { x1: '38%', y1: '14%', x2: '52%', y2: '14%' },
+  { x1: '52%', y1: '14%', x2: '60%', y2: '27%' },
+  { x1: '32%', y1: '58%', x2: '20%', y2: '74%' },
+  { x1: '20%', y1: '74%', x2: '6%', y2: '74%' },
+  { x1: '78%', y1: '53%', x2: '63%', y2: '53%' },
+  { x1: '63%', y1: '53%', x2: '50%', y2: '63%' },
 ] as const;
 
 const NODE_ITEMS = [
@@ -38,37 +38,31 @@ const NODE_ITEMS = [
     title: '[ MODULO_GROUP ]',
     desc: 'Holding structure overseeing operating subsidiaries.',
     labelPos: 'top-[11%] left-[26%]',
-    labelAnim: 'anim-slide-left',
-    labelDelay: 1100,
     descWidth: 'max-w-[160px]',
     squarePos: 'top-[27%] left-[60%]',
-    squareDelay: 1500,
   },
   {
     title: '[ MERIDIAN_RESOURCES ]',
     desc: 'Physical commodities sourcing and regional trade.',
     labelPos: 'top-[76%] left-[3%]',
-    labelAnim: 'anim-slide-left',
-    labelDelay: 1400,
     descWidth: 'max-w-[160px]',
     squarePos: 'top-[58%] left-[32%]',
-    squareDelay: 1800,
   },
   {
     title: '[ CARPENTHREE_C3 ]',
     desc: 'Custom carpentry, restoration, and spatial fit-out.',
     labelPos: 'top-[50%] left-[78%]',
-    labelAnim: 'anim-slide-right',
-    labelDelay: 1700,
     descWidth: 'max-w-[180px]',
     squarePos: 'top-[63%] left-[50%]',
-    squareDelay: 2100,
   },
 ] as const;
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [entered, setEntered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const touchStartYRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -76,13 +70,71 @@ export function App() {
     }
   }, []);
 
+  useEffect(() => {
+    if (entered) return;
+
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (e.deltaY > 10) {
+        setEntered(true);
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (touchStartYRef.current === null) return;
+      const currentY = e.touches[0]?.clientY;
+      if (currentY === undefined) return;
+      const deltaY = touchStartYRef.current - currentY;
+      if (deltaY > 30) {
+        setEntered(true);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setEntered(true);
+      }
+    };
+
+    sectionEl.addEventListener('wheel', handleWheel, { passive: true });
+    sectionEl.addEventListener('touchstart', handleTouchStart, { passive: true });
+    sectionEl.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      sectionEl.removeEventListener('wheel', handleWheel);
+      sectionEl.removeEventListener('touchstart', handleTouchStart);
+      sectionEl.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [entered]);
+
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-[#050505]">
+    <section
+      ref={sectionRef}
+      onClick={!entered ? () => setEntered(true) : undefined}
+      className={`relative w-full h-screen overflow-hidden bg-black ${
+        !entered ? 'cursor-pointer' : ''
+      }`}
+    >
       {/* Layer 0: Graded background video stack (dark obsidian & warm gold) */}
-      <div className="absolute inset-0 pointer-events-none isolate" aria-hidden="true">
+      <div
+        className={`absolute inset-0 pointer-events-none isolate transition-opacity duration-[1200ms] ease-out ${
+          entered ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ transitionDelay: entered ? '250ms' : '0ms' }}
+        aria-hidden="true"
+      >
         <video
           ref={videoRef}
-          className="absolute inset-0 w-full h-full object-cover anim-fade-in"
+          className="absolute inset-0 w-full h-full object-cover"
           style={{
             filter:
               'grayscale(100%) sepia(100%) hue-rotate(8deg) saturate(1.8) brightness(0.82) contrast(1.22)',
@@ -110,7 +162,7 @@ export function App() {
         />
       </div>
 
-      {/* GridLines: 4 vertical, 2 horizontal, and 8 plus intersections */}
+      {/* GridLines: visible from page load (0ms-900ms wipe) and anchored throughout */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         {VERTICAL_LINES.map((line) => (
           <div
@@ -133,7 +185,7 @@ export function App() {
             style={{
               left: pt.left,
               top: pt.top,
-              animationDelay: `${1000 + idx * 80}ms`,
+              animationDelay: `${400 + idx * 70}ms`,
             }}
           >
             <div className="absolute w-[10px] h-px bg-white/70 -translate-x-1/2 -translate-y-1/2" />
@@ -144,7 +196,10 @@ export function App() {
 
       {/* CentralNodes: 3 architectural node squares, labels, and 6 SVG connectors */}
       <div
-        className="absolute inset-0 pointer-events-none hidden md:block"
+        className={`absolute inset-0 pointer-events-none hidden md:block transition-opacity duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          entered ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ transitionDelay: entered ? '900ms' : '0ms' }}
         aria-hidden="true"
       >
         <svg className="absolute inset-0 w-full h-full">
@@ -158,18 +213,13 @@ export function App() {
               stroke="rgba(255,255,255,0.25)"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
-              className="anim-fade-in"
-              style={{ animationDelay: `${conn.delay}ms` }}
             />
           ))}
         </svg>
 
         {NODE_ITEMS.map((node) => (
           <div key={node.title}>
-            <div
-              className={`absolute ${node.labelPos} ${node.labelAnim}`}
-              style={{ animationDelay: `${node.labelDelay}ms` }}
-            >
+            <div className={`absolute ${node.labelPos}`}>
               <div className="font-manrope text-white text-[13px] leading-[15.6px] whitespace-nowrap">
                 {node.title}
               </div>
@@ -181,30 +231,27 @@ export function App() {
             </div>
 
             <div
-              className={`absolute w-[80px] h-[80px] lg:w-[100px] lg:h-[100px] border border-white/80 anim-scale-in ${node.squarePos}`}
-              style={{ animationDelay: `${node.squareDelay}ms` }}
+              className={`absolute w-[80px] h-[80px] lg:w-[100px] lg:h-[100px] border border-white/80 ${node.squarePos}`}
             />
           </div>
         ))}
       </div>
 
       {/* Layer 1: Top navigation */}
-      <nav className="relative z-20 w-full flex items-center px-5 md:px-[35px] py-5 md:py-[27px]">
+      <nav
+        className={`relative z-20 w-full flex items-center px-5 md:px-[35px] py-5 md:py-[27px] transition-opacity duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          entered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        style={{ transitionDelay: entered ? '550ms' : '0ms' }}
+      >
         <div className="flex items-center gap-[40px]">
-          <span
-            className="font-graphik text-white text-[18px] md:text-[21px] leading-[21px] tracking-tight whitespace-nowrap anim-fade-up"
-            style={{ animationDelay: '200ms' }}
-          >
+          <span className="font-graphik text-white text-[18px] md:text-[21px] leading-[21px] tracking-tight whitespace-nowrap">
             MODULO
           </span>
 
           <div className="hidden lg:flex items-center gap-[40px]">
             {NAV_ITEMS.map((item) => (
-              <div
-                key={item.num}
-                className="flex items-center gap-[3px] anim-fade-up"
-                style={{ animationDelay: `${item.delay}ms` }}
-              >
+              <div key={item.num} className="flex items-center gap-[3px]">
                 <span className="font-manrope text-[#C9A86A]/80 text-[13px] leading-[15.6px]">
                   {item.num}
                 </span>
@@ -216,10 +263,7 @@ export function App() {
           </div>
         </div>
 
-        <div
-          className="hidden lg:flex items-center gap-[12px] ml-auto anim-slide-right"
-          style={{ animationDelay: '600ms' }}
-        >
+        <div className="hidden lg:flex items-center gap-[12px] ml-auto">
           <Globe className="w-[15px] h-[15px] text-white" strokeWidth={1.5} />
           <span className="font-manrope text-white text-[13px] leading-[15.6px]">
             SINGAPORE_HQ
@@ -240,8 +284,7 @@ export function App() {
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="lg:hidden ml-auto relative w-[40px] h-[40px] flex items-center justify-center anim-fade-in"
-          style={{ animationDelay: '400ms' }}
+          className="lg:hidden ml-auto relative w-[40px] h-[40px] flex items-center justify-center"
         >
           <Menu
             className={`absolute w-[22px] h-[22px] text-white transition-all duration-300 ${
@@ -330,29 +373,48 @@ export function App() {
         </div>
       </div>
 
-      {/* Main heading */}
+      {/* Shared Main Heading: glides smoothly from center splash to resting gutter */}
       <h1
-        className="font-graphik text-white font-normal leading-[1em] tracking-tight absolute z-10 anim-fade-up text-[32px] sm:text-[48px] md:text-[68px] top-[140px] sm:top-[160px] md:top-[178px] left-5 md:left-[35px] max-w-[300px] sm:max-w-[420px] md:max-w-[554px]"
+        onClick={(e) => {
+          if (!entered) {
+            e.stopPropagation();
+            setEntered(true);
+          }
+        }}
+        className={`font-graphik font-normal leading-[1em] tracking-tight absolute z-10 anim-fade-in w-[calc(100%-40px)] max-w-[300px] sm:max-w-[420px] md:max-w-[554px] text-[32px] sm:text-[48px] md:text-[68px] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          entered
+            ? 'text-white top-[140px] sm:top-[160px] md:top-[178px] left-5 md:left-[35px] translate-x-0 translate-y-0 text-left'
+            : 'text-white/90 hover:text-white cursor-pointer top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center'
+        }`}
         style={{ animationDelay: '400ms' }}
       >
         Real Assets. Modular Scale.
+        <span
+          aria-hidden={entered}
+          className={`block absolute left-0 right-0 top-full mt-6 text-center font-manrope text-[11px] leading-[14px] tracking-[0.22em] text-white/40 uppercase pointer-events-none transition-opacity duration-300 ${
+            entered ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          SCROLL OR CLICK TO ENTER
+        </span>
       </h1>
 
       {/* Bottom row */}
-      <div className="absolute z-10 bottom-5 md:bottom-[35px] left-5 md:left-[35px] right-5 md:right-[35px] flex flex-col md:flex-row items-start md:items-end justify-between gap-5 md:gap-0">
+      <div
+        className={`absolute z-10 bottom-5 md:bottom-[35px] left-5 md:left-[35px] right-5 md:right-[35px] flex flex-col md:flex-row items-start md:items-end justify-between gap-5 md:gap-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          entered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        style={{ transitionDelay: entered ? '750ms' : '0ms' }}
+      >
         <button
           type="button"
-          className="bg-[#C9A86A] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center gap-[10px] hover:bg-[#DCC08A] transition-colors anim-fade-up font-manrope text-black text-[13px] leading-[15.6px] font-medium"
-          style={{ animationDelay: '900ms' }}
+          className="bg-[#C9A86A] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center gap-[10px] hover:bg-[#DCC08A] transition-colors font-manrope text-black text-[13px] leading-[15.6px] font-medium"
         >
           <span>&#10022;</span>
           <span className="uppercase">Explore Portfolio</span>
         </button>
 
-        <div
-          className="relative max-w-[280px] hidden sm:block anim-slide-right"
-          style={{ animationDelay: '1100ms' }}
-        >
+        <div className="relative max-w-[280px] hidden sm:block">
           <span className="font-manrope text-black text-[13px] leading-[15.6px] bg-[#C9A86A] px-[6px] py-[2px] inline-block mb-[10px]">
             HOLDING STRUCTURE
           </span>
