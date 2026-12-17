@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type VideoHTMLAttributes } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -57,6 +57,12 @@ const NODE_ITEMS = [
   },
 ] as const;
 
+const MOBILE_ENTITIES = [
+  { code: '[ 01 // MODULO ]', desc: 'Holding structure & governance' },
+  { code: '[ 02 // MERIDIAN ]', desc: 'Physical commodities sourcing' },
+  { code: '[ 03 // CARPENTHREE ]', desc: 'Carpentry & spatial fit-out' },
+] as const;
+
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -64,9 +70,22 @@ export function App() {
   const sectionRef = useRef<HTMLElement>(null);
   const touchStartYRef = useRef<number | null>(null);
 
+  const enterHero = () => {
+    setEntered(true);
+    const video = videoRef.current;
+    if (video) {
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+  };
+
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = 1.0;
+    const video = videoRef.current;
+    if (video) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playbackRate = 1.0;
+      video.play().catch(() => {});
     }
   }, []);
 
@@ -78,7 +97,7 @@ export function App() {
 
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY > 10) {
-        setEntered(true);
+        enterHero();
       }
     };
 
@@ -92,14 +111,14 @@ export function App() {
       if (currentY === undefined) return;
       const deltaY = touchStartYRef.current - currentY;
       if (deltaY > 30) {
-        setEntered(true);
+        enterHero();
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault();
-        setEntered(true);
+        enterHero();
       }
     };
 
@@ -119,8 +138,8 @@ export function App() {
   return (
     <section
       ref={sectionRef}
-      onClick={!entered ? () => setEntered(true) : undefined}
-      className={`relative w-full h-screen overflow-hidden bg-black ${
+      onClick={!entered ? enterHero : undefined}
+      className={`relative w-full h-[100dvh] min-h-[100dvh] overflow-hidden bg-black ${
         !entered ? 'cursor-pointer' : ''
       }`}
     >
@@ -134,16 +153,14 @@ export function App() {
       >
         <video
           ref={videoRef}
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{
-            filter:
-              'grayscale(100%) sepia(100%) hue-rotate(8deg) saturate(1.8) brightness(0.82) contrast(1.22)',
-          }}
+          className="hero-video-grade absolute inset-0 w-full h-full object-cover object-center opacity-100"
           src={`${import.meta.env.BASE_URL}media/hero-bg.mp4`}
           autoPlay
           muted
           loop
           playsInline
+          preload="auto"
+          {...({ 'webkit-playsinline': 'true' } as VideoHTMLAttributes<HTMLVideoElement>)}
         />
         <div
           className="absolute inset-0 pointer-events-none"
@@ -153,13 +170,7 @@ export function App() {
             mixBlendMode: 'overlay',
           }}
         />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(circle at 60% 50%, rgba(5,5,5,0) 0%, rgba(5,5,5,0.2) 60%, rgba(0,0,0,0.72) 100%), linear-gradient(90deg, rgba(5,5,5,0.68) 0%, rgba(5,5,5,0.22) 42%, rgba(5,5,5,0) 100%)',
-          }}
-        />
+        <div className="hero-scrim absolute inset-0 pointer-events-none" />
       </div>
 
       {/* GridLines: visible from page load (0ms-900ms wipe) and anchored throughout */}
@@ -378,12 +389,12 @@ export function App() {
         onClick={(e) => {
           if (!entered) {
             e.stopPropagation();
-            setEntered(true);
+            enterHero();
           }
         }}
         className={`font-graphik font-normal leading-[1em] tracking-tight absolute z-10 anim-fade-in w-[calc(100%-40px)] max-w-[300px] sm:max-w-[420px] md:max-w-[554px] text-[32px] sm:text-[48px] md:text-[68px] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           entered
-            ? 'text-white top-[140px] sm:top-[160px] md:top-[178px] left-5 md:left-[35px] translate-x-0 translate-y-0 text-left'
+            ? 'text-white top-[104px] sm:top-[150px] md:top-[178px] left-5 md:left-[35px] translate-x-0 translate-y-0 text-left'
             : 'text-white/90 hover:text-white cursor-pointer top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center'
         }`}
         style={{ animationDelay: '400ms' }}
@@ -399,27 +410,50 @@ export function App() {
         </span>
       </h1>
 
+      {/* Mobile middle band: clean vertical stack of the 3 entities (< 768px) */}
+      <div
+        className={`md:hidden absolute left-5 right-5 top-[190px] sm:top-[245px] z-10 pointer-events-none flex flex-col gap-3 transition-opacity duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          entered ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ transitionDelay: entered ? '900ms' : '0ms' }}
+        aria-hidden={!entered}
+      >
+        {MOBILE_ENTITIES.map((entity) => (
+          <div
+            key={entity.code}
+            className="border-l border-[#C9A86A]/45 pl-3 py-[1px]"
+          >
+            <div className="font-manrope text-[#C9A86A] text-[11px] leading-[14px] tracking-[0.12em]">
+              {entity.code}
+            </div>
+            <div className="font-manrope text-white/75 text-[12px] leading-[16px] mt-[2px]">
+              {entity.desc}
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* Bottom row */}
       <div
-        className={`absolute z-10 bottom-5 md:bottom-[35px] left-5 md:left-[35px] right-5 md:right-[35px] flex flex-col md:flex-row items-start md:items-end justify-between gap-5 md:gap-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`absolute z-10 bottom-0 left-5 right-5 md:left-[35px] md:right-[35px] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-[35px] flex flex-col-reverse gap-4 items-stretch md:flex-row md:items-end md:justify-between md:gap-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           entered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         style={{ transitionDelay: entered ? '750ms' : '0ms' }}
       >
         <button
           type="button"
-          className="bg-[#C9A86A] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center gap-[10px] hover:bg-[#DCC08A] transition-colors font-manrope text-black text-[13px] leading-[15.6px] font-medium"
+          className="bg-[#C9A86A] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center justify-center md:justify-start gap-[10px] hover:bg-[#DCC08A] transition-colors font-manrope text-black text-[13px] leading-[15.6px] font-medium"
         >
           <span>&#10022;</span>
           <span className="uppercase">Explore Portfolio</span>
         </button>
 
-        <div className="relative max-w-[280px] hidden sm:block">
+        <div className="relative w-full md:max-w-[280px]">
           <span className="font-manrope text-black text-[13px] leading-[15.6px] bg-[#C9A86A] px-[6px] py-[2px] inline-block mb-[10px]">
             HOLDING STRUCTURE
           </span>
 
-          <div className="relative p-[20px]">
+          <div className="relative p-4 md:p-[20px]">
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none"
               viewBox="0 0 280 168"
@@ -434,7 +468,7 @@ export function App() {
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
-            <p className="relative font-manrope text-white text-[13px] leading-[18px] mb-[18px]">
+            <p className="relative font-manrope text-white text-[13px] leading-[18px] mb-3 md:mb-[18px]">
               Connecting upstream physical resource trading and precision spatial
               fit-out under one disciplined Singapore umbrella.
             </p>
