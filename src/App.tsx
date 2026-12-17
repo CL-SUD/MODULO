@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -68,18 +68,47 @@ const NODE_ITEMS = [
 
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = 1.0;
+    }
+  }, []);
 
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-black">
-      {/* Layer 0: Background video */}
-      <video
-        className="absolute inset-0 w-full h-full object-cover anim-fade-in"
-        src={`${import.meta.env.BASE_URL}media/hero-bg.mp4`}
-        autoPlay
-        muted
-        loop
-        playsInline
-      />
+    <section className="relative w-full h-screen overflow-hidden bg-[#050505]">
+      {/* Layer 0: Graded background video stack (dark obsidian & warm gold) */}
+      <div className="absolute inset-0 pointer-events-none isolate" aria-hidden="true">
+        <video
+          ref={videoRef}
+          className="absolute inset-0 w-full h-full object-cover anim-fade-in"
+          style={{
+            filter:
+              'grayscale(100%) sepia(100%) hue-rotate(8deg) saturate(1.8) brightness(0.82) contrast(1.22)',
+          }}
+          src={`${import.meta.env.BASE_URL}media/hero-bg.mp4`}
+          autoPlay
+          muted
+          loop
+          playsInline
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(201, 168, 106, 0.22) 0%, rgba(168, 130, 62, 0.14) 55%, rgba(60, 42, 16, 0.2) 100%)',
+            mixBlendMode: 'overlay',
+          }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 60% 50%, rgba(5,5,5,0) 0%, rgba(5,5,5,0.2) 60%, rgba(0,0,0,0.72) 100%), linear-gradient(90deg, rgba(5,5,5,0.68) 0%, rgba(5,5,5,0.22) 42%, rgba(5,5,5,0) 100%)',
+          }}
+        />
+      </div>
 
       {/* GridLines: 4 vertical, 2 horizontal, and 8 plus intersections */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -176,10 +205,10 @@ export function App() {
                 className="flex items-center gap-[3px] anim-fade-up"
                 style={{ animationDelay: `${item.delay}ms` }}
               >
-                <span className="font-manrope text-[#AFDDFF]/80 text-[13px] leading-[15.6px]">
+                <span className="font-manrope text-[#C9A86A]/80 text-[13px] leading-[15.6px]">
                   {item.num}
                 </span>
-                <span className="font-manrope text-white text-[13px] leading-[15.6px] cursor-pointer hover:text-[#AFDDFF] transition-colors">
+                <span className="font-manrope text-white text-[13px] leading-[15.6px] cursor-pointer hover:text-[#C9A86A] transition-colors">
                   {item.label}
                 </span>
               </div>
@@ -195,13 +224,13 @@ export function App() {
           <span className="font-manrope text-white text-[13px] leading-[15.6px]">
             SINGAPORE_HQ
           </span>
-          <span className="font-manrope text-[#AFDDFF] text-[13px] leading-[15.6px]">
+          <span className="font-manrope text-[#C9A86A] text-[13px] leading-[15.6px]">
             [ ACTIVE ]
           </span>
           <span className="font-manrope text-white text-[13px] leading-[15.6px] ml-[20px]">
             ENTITY:
           </span>
-          <span className="font-manrope bg-[#AFDDFF] rounded-[3px] px-[5px] py-[2px] text-black text-[13px] leading-[15.6px]">
+          <span className="font-manrope bg-[#C9A86A] rounded-[3px] px-[5px] py-[2px] text-black text-[13px] leading-[15.6px]">
             HOLDINGS
           </span>
         </div>
@@ -269,7 +298,7 @@ export function App() {
                   transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)',
                 }}
               >
-                <span className="font-manrope text-[#AFDDFF]/80 text-[14px]">
+                <span className="font-manrope text-[#C9A86A]/80 text-[14px]">
                   {item.num}
                 </span>
                 <span className="font-manrope text-white text-[28px] leading-[1.2] tracking-tight">
@@ -285,7 +314,7 @@ export function App() {
               <span className="font-manrope text-white text-[13px] leading-[15.6px]">
                 SINGAPORE_HQ
               </span>
-              <span className="font-manrope text-[#AFDDFF] text-[13px] leading-[15.6px]">
+              <span className="font-manrope text-[#C9A86A] text-[13px] leading-[15.6px]">
                 [ ACTIVE ]
               </span>
             </div>
@@ -293,7 +322,7 @@ export function App() {
               <span className="font-manrope text-white text-[13px] leading-[15.6px]">
                 ENTITY:
               </span>
-              <span className="font-manrope bg-[#AFDDFF] rounded-[3px] px-[5px] py-[2px] text-black text-[13px] leading-[15.6px]">
+              <span className="font-manrope bg-[#C9A86A] rounded-[3px] px-[5px] py-[2px] text-black text-[13px] leading-[15.6px]">
                 HOLDINGS
               </span>
             </div>
@@ -313,7 +342,7 @@ export function App() {
       <div className="absolute z-10 bottom-5 md:bottom-[35px] left-5 md:left-[35px] right-5 md:right-[35px] flex flex-col md:flex-row items-start md:items-end justify-between gap-5 md:gap-0">
         <button
           type="button"
-          className="bg-[#AFDDFF] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center gap-[10px] hover:bg-[#c8e8ff] transition-colors anim-fade-up font-manrope text-black text-[13px] leading-[15.6px] font-medium"
+          className="bg-[#C9A86A] px-[16px] md:px-[20px] py-[10px] md:py-[12px] flex items-center gap-[10px] hover:bg-[#DCC08A] transition-colors anim-fade-up font-manrope text-black text-[13px] leading-[15.6px] font-medium"
           style={{ animationDelay: '900ms' }}
         >
           <span>&#10022;</span>
@@ -324,7 +353,7 @@ export function App() {
           className="relative max-w-[280px] hidden sm:block anim-slide-right"
           style={{ animationDelay: '1100ms' }}
         >
-          <span className="font-manrope text-black text-[13px] leading-[15.6px] bg-[#AFDDFF] px-[6px] py-[2px] inline-block mb-[10px]">
+          <span className="font-manrope text-black text-[13px] leading-[15.6px] bg-[#C9A86A] px-[6px] py-[2px] inline-block mb-[10px]">
             HOLDING STRUCTURE
           </span>
 
@@ -338,7 +367,7 @@ export function App() {
               <polygon
                 points="0.5,0.5 279.5,0.5 279.5,167.5 30,167.5 0.5,137.5"
                 fill="none"
-                stroke="#AFDDFF"
+                stroke="#C9A86A"
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
@@ -347,7 +376,7 @@ export function App() {
               Connecting upstream physical resource trading and precision spatial
               fit-out under one disciplined Singapore umbrella.
             </p>
-            <span className="relative font-manrope text-[#AFDDFF] text-[13px] leading-[15.6px] cursor-pointer hover:underline">
+            <span className="relative font-manrope text-[#C9A86A] text-[13px] leading-[15.6px] cursor-pointer hover:underline">
               VIEW_GROUP_OVERVIEW
             </span>
           </div>
