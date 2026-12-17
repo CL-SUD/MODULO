@@ -257,7 +257,7 @@ export function App() {
           className="md:hidden absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(90deg, rgba(5,5,5,0.72) 0%, rgba(5,5,5,0.42) 55%, rgba(5,5,5,0.12) 100%)',
+              'linear-gradient(90deg, rgba(5,5,5,0.84) 0%, rgba(5,5,5,0.58) 58%, rgba(5,5,5,0.2) 100%)',
           }}
         />
       </div>
@@ -514,11 +514,12 @@ export function App() {
           <div
             key={entity.code}
             className="border-l border-[#C9A86A]/45 pl-3 py-[1px]"
+            style={{ textShadow: '0 2px 14px rgba(0,0,0,0.95)' }}
           >
-            <div className="font-manrope text-[#C9A86A] text-[11px] leading-[14px] tracking-[0.12em]">
+            <div className="font-manrope font-medium text-[#C9A86A] text-[11px] leading-[14px] tracking-[0.12em]">
               {entity.code}
             </div>
-            <div className="font-manrope text-white/75 text-[12px] leading-[16px] mt-[2px]">
+            <div className="font-manrope font-medium text-white/80 text-[12px] leading-[16px] mt-[2px]">
               {entity.desc}
             </div>
           </div>
